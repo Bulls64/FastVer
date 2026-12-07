@@ -127,15 +127,30 @@ def load_network():
     import urllib.request
 
 APP_NAME = "FastVer"
-APP_VERSION = "1.4.6"   # version publiée (comparée aux releases GitHub pour la mise à jour)
+APP_VERSION = "1.5.0"   # version publiée (comparée aux releases GitHub pour la mise à jour)
                         # published version (compared with GitHub releases for updates)
-BUILD = "2026-11-20-a"  # change à chaque correctif : permet de vérifier quelle version tourne
+BUILD = "2026-12-07-a"  # change à chaque correctif : permet de vérifier quelle version tourne
                         # changes with every fix: lets you check which version is running
 # Nouveautés affichées dans la fenêtre « Nouveautés de la v… » (la plus récente en premier).
 # Ajouter une entrée à chaque nouvelle version ; seule celle d'APP_VERSION est montrée.
 # What's new, shown in the “What's new in v…” window (most recent first).
 # Add an entry with every new version; only the APP_VERSION one is shown.
 CHANGELOG = {
+    "1.5.0": {
+        "fr": ["Neofetch : nouveau réglage « Outil d'infos système » pour choisir entre Fastfetch et Neofetch. "
+               "FastVer utilise de préférence neowofetch, la version maintenue de Neofetch livrée avec hyfetch, "
+               "sinon Neofetch lui-même.",
+               "Les réglages indiquent quels outils sont installés ; si l'outil choisi manque, FastVer explique "
+               "comment l'installer et propose de revenir à Fastfetch en un clic.",
+               "Mode console : options --engine fastfetch|neofetch et --neofetch CHEMIN ; la sortie JSON indique "
+               "l'outil utilisé (engine, engine_version)."],
+        "en": ["Neofetch: new “System info tool” setting to choose between Fastfetch and Neofetch. FastVer prefers "
+               "neowofetch, the maintained version of Neofetch shipped with hyfetch, otherwise Neofetch itself.",
+               "Settings show which tools are installed; if the chosen tool is missing, FastVer explains how to "
+               "install it and offers to switch back to Fastfetch in one click.",
+               "Console mode: --engine fastfetch|neofetch and --neofetch PATH options; the JSON output names the "
+               "tool used (engine, engine_version)."],
+    },
     "1.4.6": {
         "fr": ["macOS : correction de l'erreur CERTIFICATE_VERIFY_FAILED. FastVer ne pouvait pas joindre GitHub sur "
                "un Mac (vérification des mises à jour de FastVer et de Fastfetch) : il utilise maintenant les "
@@ -243,6 +258,12 @@ if not GITHUB_API.startswith("http://127.0.0.1"):
     GITHUB_API = "https://api.github.com"
 FASTFETCH_URL = "https://github.com/fastfetch-cli/fastfetch"
 LICENSE_URL = FASTFETCH_URL + "/blob/dev/LICENSE"
+# Neofetch (archivé en 2024) et neowofetch, sa copie maintenue livrée avec hyfetch : même sortie, même licence MIT.
+# Neofetch (archived in 2024) and neowofetch, its maintained copy shipped with hyfetch: same output, same MIT license.
+HYFETCH_URL = "https://github.com/hykilpikonna/hyfetch"
+NEOFETCH_LICENSE_URL = "https://github.com/dylanaraps/neofetch/blob/master/LICENSE.md"
+HYFETCH_LICENSE_URL = HYFETCH_URL + "/blob/master/LICENSE.md"
+ENGINES = ("fastfetch", "neofetch")   # outil d'infos système (réglage « engine ») / system info tool (“engine” setting)
 JSON_STRUCTURE = "Title:OS:Host:Kernel:Uptime:Packages:Shell:DE:WM:Terminal:CPU:GPU:Memory:Swap:Disk:Locale"
 FROZEN = bool(getattr(sys, "frozen", False))  # vrai dans FastVer.exe et l'AppImage (PyInstaller)
                                                # true inside FastVer.exe and the AppImage (PyInstaller)
@@ -353,8 +374,8 @@ def config_dir():
 
 
 class Settings(dict):
-    DEFAULTS = {"language": "auto", "fastfetch_auto_update": False, "app_auto_update": False,
-                "whats_new_auto": True, "whats_new_seen": ""}
+    DEFAULTS = {"language": "auto", "engine": "fastfetch", "fastfetch_auto_update": False,
+                "app_auto_update": False, "whats_new_auto": True, "whats_new_seen": ""}
 
     def __init__(self):
         super().__init__(self.DEFAULTS)
@@ -370,6 +391,8 @@ class Settings(dict):
             write_log(f"Réglages illisibles ({self.path}) : {e!r} — valeurs par défaut utilisées")
         if self["language"] not in ("auto", "fr", "en"):
             self["language"] = "auto"
+        if self["engine"] not in ENGINES:
+            self["engine"] = "fastfetch"
 
     def save(self):
         try:
@@ -400,6 +423,16 @@ STRINGS = {
                           "puis relancez FastVer. Vous pouvez aussi indiquer son chemin avec --fastfetch.",
         "ff_failed_title": "Fastfetch n'a pas pu répondre",
         "ff_no_data": "Fastfetch n'a renvoyé aucune donnée.",
+        "tool_failed_title": "{tool} n'a pas pu répondre",
+        "tool_no_data": "{tool} n'a renvoyé aucune donnée.",
+        "nf_missing_title": "Neofetch est introuvable",
+        "nf_missing_msg": "Installez neowofetch, la version maintenue de Neofetch livrée avec hyfetch "
+                          "(pipx install hyfetch, brew install hyfetch, ou le paquet hyfetch de votre distribution ; "
+                          "sous Windows, pip install hyfetch avec Git for Windows), ou Neofetch lui-même, puis "
+                          "actualisez. Vous pouvez aussi indiquer son chemin avec --neofetch, ou revenir à Fastfetch "
+                          "dans les réglages.",
+        "get_neowofetch": "Obtenir neowofetch",
+        "use_fastfetch": "Utiliser Fastfetch",
         "exit_code": "code de sortie {code}",
         "get_fastfetch": "Obtenir Fastfetch",
         "demo_mode": "Mode démo",
@@ -408,7 +441,7 @@ STRINGS = {
         "demo_user": "Utilisateur de démonstration",
         "copyright": "© {year} {owner}. Tous droits réservés.",
         "license": "Ce produit est concédé sous licence selon les {link} à :",
-        "license_link": "termes de la licence MIT de Fastfetch",
+        "license_link": "termes de la licence MIT de {tool}",
         "specs_title": "Spécifications de l'appareil",
         "specs_sub": "{n} éléments · cliquez sur une ligne pour la copier",
         "copy": "Copier",
@@ -443,6 +476,10 @@ STRINGS = {
         "language": "Langue",
         "language_desc": "Langue de l'interface de FastVer",
         "lang_auto": "Langue du système",
+        "engine": "Outil d'infos système",
+        "engine_desc": "Programme qui lit les informations affichées par FastVer",
+        "engine_found": "{tool} : installé",
+        "engine_missing": "{tool} : introuvable",
         "group_fastfetch": "Fastfetch",
         "group_app": "Application FastVer",
         "auto_update": "Mise à jour automatique au démarrage",
@@ -531,6 +568,8 @@ STRINGS = {
         "cli_backdrop": "fond de la fenêtre : acrylic (défaut) ou solid",
         "cli_wallpaper": "image à flouter pour l'acrylique (défaut : fond d'écran)",
         "cli_fastfetch": "chemin vers l'exécutable fastfetch",
+        "cli_engine": "outil d'infos système pour cette session : fastfetch ou neofetch (défaut : le réglage)",
+        "cli_neofetch": "chemin vers l'exécutable neofetch ou neowofetch",
         "cli_lang": "langue de l'interface pour cette session : auto, fr ou en",
         "cli_cli": "version en ligne de commande : affiche FastVer dans le terminal, sans fenêtre "
                    "(voir fastver --cli --help)",
@@ -569,6 +608,15 @@ STRINGS = {
                           "FastVer. You can also give its path with --fastfetch.",
         "ff_failed_title": "Fastfetch didn't respond",
         "ff_no_data": "Fastfetch returned no data.",
+        "tool_failed_title": "{tool} didn't respond",
+        "tool_no_data": "{tool} returned no data.",
+        "nf_missing_title": "Neofetch not found",
+        "nf_missing_msg": "Install neowofetch, the maintained version of Neofetch shipped with hyfetch "
+                          "(pipx install hyfetch, brew install hyfetch, or your distribution's hyfetch package; "
+                          "on Windows, pip install hyfetch with Git for Windows), or Neofetch itself, then refresh. "
+                          "You can also give its path with --neofetch, or switch back to Fastfetch in Settings.",
+        "get_neowofetch": "Get neowofetch",
+        "use_fastfetch": "Use Fastfetch",
         "exit_code": "exit code {code}",
         "get_fastfetch": "Get Fastfetch",
         "demo_mode": "Demo mode",
@@ -577,7 +625,7 @@ STRINGS = {
         "demo_user": "Demo user",
         "copyright": "© {year} {owner}. All rights reserved.",
         "license": "This product is licensed under the {link} to:",
-        "license_link": "Fastfetch MIT License terms",
+        "license_link": "{tool} MIT License terms",
         "specs_title": "Device specifications",
         "specs_sub": "{n} items · click a row to copy it",
         "copy": "Copy",
@@ -610,6 +658,10 @@ STRINGS = {
         "language": "Language",
         "language_desc": "Language of the FastVer interface",
         "lang_auto": "System language",
+        "engine": "System info tool",
+        "engine_desc": "Program that reads the information FastVer shows",
+        "engine_found": "{tool}: installed",
+        "engine_missing": "{tool}: not found",
         "group_fastfetch": "Fastfetch",
         "group_app": "FastVer app",
         "auto_update": "Update automatically at startup",
@@ -691,6 +743,8 @@ STRINGS = {
         "cli_backdrop": "window background: acrylic (default) or solid",
         "cli_wallpaper": "image to blur for the acrylic (default: desktop wallpaper)",
         "cli_fastfetch": "path to the fastfetch executable",
+        "cli_engine": "system info tool for this session: fastfetch or neofetch (default: the setting)",
+        "cli_neofetch": "path to the neofetch or neowofetch executable",
         "cli_lang": "interface language for this session: auto, fr or en",
         "cli_cli": "command-line version: shows FastVer in the terminal, without a window "
                    "(see fastver --cli --help)",
@@ -994,6 +1048,7 @@ def extract_version(text):
 
 class FFData:
     def __init__(self):
+        self.engine = "Fastfetch"   # nom affiché de l'outil qui a fourni les données / tool that provided the data
         self.version = ""
         self.modules = {}
         self.rows = []
@@ -1079,6 +1134,39 @@ def find_fastfetch(custom=None):
         cands = ["/opt/homebrew/bin/fastfetch", "/usr/local/bin/fastfetch", "/usr/bin/fastfetch",
                  os.path.expanduser("~/.local/bin/fastfetch")]
     return next((c for c in cands if os.path.isfile(c)), None)
+
+
+def find_neofetch(custom=None):
+    """neowofetch (maintenu, livré avec hyfetch) en priorité, sinon neofetch.
+    neowofetch (maintained, shipped with hyfetch) first, otherwise neofetch."""
+    if custom:
+        return custom if (os.path.isfile(custom) or find_program(custom)) else None
+    for name in ("neowofetch", "neofetch"):
+        exe = find_program(name)
+        if exe:
+            return exe
+    if os.name == "nt":
+        return None
+    cands = [f"{d}/{n}" for n in ("neowofetch", "neofetch")
+             for d in ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", os.path.expanduser("~/.local/bin"))]
+    return next((c for c in cands if os.path.isfile(c)), None)
+
+
+def find_tool(engine, custom=None):
+    """Chemin de l'outil d'infos système choisi (« fastfetch » ou « neofetch »), ou None.
+    Path of the chosen system info tool (“fastfetch” or “neofetch”), or None."""
+    return find_neofetch(custom) if engine == "neofetch" else find_fastfetch(custom)
+
+
+def load_tool(engine, exe):
+    return load_neofetch(exe) if engine == "neofetch" else load_fastfetch(exe)
+
+
+def tool_name(engine, exe=None):
+    """Nom affiché : « Fastfetch », « Neofetch » ou « neowofetch ». / Displayed name."""
+    if engine != "neofetch":
+        return "Fastfetch"
+    return "neowofetch" if exe and os.path.basename(exe).lower().startswith("neowofetch") else "Neofetch"
 
 
 def run_ff(exe, args, timeout=25):
@@ -1226,6 +1314,101 @@ def load_fastfetch(exe):
         t = d.modules.get("title") or {}
         if t.get("userName") and t.get("hostName"):
             d.title = f"{t['userName']}@{t['hostName']}"
+    return d
+
+
+UNIT_BYTES = {"B": 1, "KIB": 1024, "MIB": 1024 ** 2, "GIB": 1024 ** 3, "TIB": 1024 ** 4,
+              "KB": 1000, "MB": 1000 ** 2, "GB": 1000 ** 3, "TB": 1000 ** 4}
+SIZE_PAIR_RE = re.compile(r"([\d.,]+)\s*([KMGT]?i?B)\s*/\s*([\d.,]+)\s*([KMGT]?i?B)", re.I)
+
+
+def to_bytes(num, unit):
+    try:
+        return int(float(num.replace(",", ".")) * UNIT_BYTES[unit.upper()])
+    except (KeyError, ValueError):
+        return None
+
+
+def neofetch_modules(d):
+    """Données structurées reconstituées à partir des lignes de Neofetch (qui n'a pas de sortie JSON), pour la
+    fiche « À propos » : utilisateur, système, noyau, mémoire.
+    Structured data rebuilt from Neofetch's rows (which has no JSON output), for the “About” card: user,
+    system, kernel, memory."""
+    m = {}
+    if "@" in d.title:
+        user, host = d.title.split("@", 1)
+        m["title"] = {"userName": user.strip(), "hostName": host.strip()}
+    pretty = ARCH_RE.sub("", row_value(d, "OS")).strip()
+    o = {"prettyName": pretty} if pretty else {}
+    if sys.platform.startswith("linux"):
+        try:
+            rel = platform.freedesktop_os_release()
+        except OSError:
+            rel = {}
+        o.update({k: v for k, v in (("name", rel.get("NAME")), ("id", rel.get("ID")),
+                                     ("versionID", rel.get("VERSION_ID")),
+                                     ("codename", rel.get("VERSION_CODENAME"))) if v})
+    elif sys.platform == "darwin":
+        o.update(name="macOS", id="macos", versionID=platform.mac_ver()[0])
+    elif os.name == "nt":
+        o.update(name="Windows", id="windows")
+    if o:
+        m["os"] = o
+    kname = "WIN32_NT" if os.name == "nt" else platform.system()
+    m["kernel"] = {"name": kname, "release": row_value(d, "Kernel").split(" ")[-1] if row_value(d, "Kernel") else "",
+                   "architecture": platform.machine()}
+    mem = SIZE_PAIR_RE.search(row_value(d, "Memory"))
+    if mem:
+        used, total = to_bytes(*mem.group(1, 2)), to_bytes(*mem.group(3, 4))
+        if used is not None and total:
+            m["memory"] = {"used": used, "total": total}
+    return m
+
+
+def load_neofetch(exe):
+    """Données de Neofetch ou neowofetch : « --stdout » donne les lignes « Clé: valeur », « --stdout=off -L » le
+    logo seul en couleurs (neowofetch n'affiche le logo que s'il croit écrire dans un terminal).
+    Neofetch or neowofetch data: “--stdout” gives the “Key: value” rows, “--stdout=off -L” the colored logo
+    alone (neowofetch only prints the logo if it thinks it writes to a terminal)."""
+    d = FFData()
+    d.engine = tool_name("neofetch", exe)
+    f_txt = Job(run_ff, exe, ["--stdout"], 40)
+    f_logo = Job(run_ff, exe, ["--stdout=off", "-L"], 40)
+    f_ver = Job(run_ff, exe, ["--version"])
+    try:
+        d.version = extract_version(f_ver.result())
+    except Exception as e:
+        d.errors.append(f"version : {e}")
+    try:
+        d.logo = parse_ansi(f_logo.result())
+    except Exception as e:
+        d.errors.append(f"logo : {e}")
+    try:
+        d.title, d.rows = parse_rows(f_txt.result())
+    except Exception as e:
+        d.errors.append(f"texte : {e}")
+    if not d.rows:
+        raise RuntimeError(tr("tool_no_data", tool=d.engine) + "\n" + "\n".join(d.errors))
+    d.title, d.version = strip_controls(d.title), strip_controls(d.version)
+    d.rows, d.logo = strip_controls(d.rows), strip_controls(d.logo)
+    # Neofetch prend pour terminal le premier processus parent : lancé par FastVer, c'est FastVer lui-même.
+    # Neofetch takes the first parent process for the terminal: launched by FastVer, that is FastVer itself.
+    mine = {os.path.basename(p).lower() for p in (sys.executable, APP_PATH or "", APPIMAGE or "") if p}
+    rows = []
+    for k, v in d.rows:
+        low = v.lower()
+        if k == "Terminal" and (low in mine or low.startswith(("python", "fastver"))):
+            continue
+        if k in ("Network", "Disk") and low == "unknown":
+            continue
+        if k == "Memory" and "%" not in v:   # Neofetch 7.1 : pas de pourcentage, ajouté pour la jauge
+            mm = SIZE_PAIR_RE.search(v)      # Neofetch 7.1: no percentage, added for the gauge
+            used, total = (to_bytes(*mm.group(1, 2)), to_bytes(*mm.group(3, 4))) if mm else (None, None)
+            if used is not None and total:
+                v = f"{v} ({round(100 * used / total)}%)"
+        rows.append((k, v))
+    d.rows = rows
+    d.modules = neofetch_modules(d)
     return d
 
 
@@ -1935,8 +2118,14 @@ def spec_rows(data, inf):
                 pct = min(100.0, float(mm.group(1).replace(",", ".")))
         rows.append((translate_key(k), k, v, pct))
     if data.version:
-        rows.append(("Fastfetch", "", tr("version", v=data.version), None))
+        rows.append((data.engine, "", tr("version", v=data.version), None))
     return rows
+
+
+def license_url(data):
+    """Licence de l'outil qui a fourni les données (toutes MIT). / License of the tool that provided the data."""
+    eng = getattr(data, "engine", "Fastfetch")
+    return HYFETCH_LICENSE_URL if eng == "neowofetch" else NEOFETCH_LICENSE_URL if eng == "Neofetch" else LICENSE_URL
 
 
 def logo_accent(data):
@@ -2215,9 +2404,18 @@ def parse_cli_args(argv):
     p.add_argument("-y", "--yes", action="store_true", help=tr("cli_yes"))
     p.add_argument("--demo", action="store_true", help=tr("cli_demo"))
     p.add_argument("--fastfetch", metavar="PATH", help=tr("cli_fastfetch"))
+    p.add_argument("--engine", choices=ENGINES, default=None, help=tr("cli_engine"))
+    p.add_argument("--neofetch", metavar="PATH", help=tr("cli_neofetch"))
     p.add_argument("--lang", choices=("auto", "fr", "en"), default=None, help=tr("cli_lang"))
     p.add_argument("--version", action="version", version=f"FastVer {APP_VERSION} (build {BUILD})")
     return p.parse_args(argv)
+
+
+def chosen_tool(args):
+    """(outil choisi, chemin explicite) : l'option --engine passe avant le réglage enregistré.
+    (chosen tool, explicit path): the --engine option comes before the saved setting."""
+    engine = getattr(args, "engine", None) or SETTINGS["engine"]
+    return engine, (args.neofetch if engine == "neofetch" else args.fastfetch)
 
 
 def attach_parent_console():
@@ -2316,7 +2514,7 @@ def card_lines(d, inf, paint, accent, width):
         add(head, paint(inf["first"], accent, bold=True) + (" " + paint(inf["rest"], accent) if inf["rest"] else ""))
     else:
         para(head, color=accent, bold=True)
-    tags = list(inf["tags"]) + ([f"Fastfetch {d.version}"] if d.version else []) + \
+    tags = list(inf["tags"]) + ([f"{d.engine} {d.version}"] if d.version else []) + \
         ([tr("demo_tag")] if d.demo else [])
     if tags:
         para(" · ".join(tags), dim=True)
@@ -2325,11 +2523,11 @@ def card_lines(d, inf, paint, accent, width):
     para(inf["line2"])
     para(tr("copyright", year=d.when.year, owner=inf["owner"]))
     add("")
-    link_text = tr("license_link")
+    link_text = tr("license_link", tool=d.engine)
     lic = tr("license", link="\x00")
     plain = lic.replace("\x00", link_text)
     if len(plain) <= width:
-        add(plain, lic.replace("\x00", paint(link_text, accent, link=LICENSE_URL)))
+        add(plain, lic.replace("\x00", paint(link_text, accent, link=license_url(d))))
     else:
         para(plain)
     for ln in wrap_plain(inf["owner"], width - 4):
@@ -2516,7 +2714,8 @@ def cli_backups(args, paint):
 def cli_json(d, args):
     inf = os_info(d)
     print(json.dumps(dict(
-        fastver=APP_VERSION, fastfetch=d.version or None, demo=d.demo,
+        fastver=APP_VERSION, engine=d.engine, engine_version=d.version or None,
+        fastfetch=(d.version or None) if d.engine == "Fastfetch" else None, demo=d.demo,
         os=dict(name=inf["pretty"], family=inf["full"], version=inf["line2"], owner=inf["owner"],
                 user=inf["user"], host=inf["host"], tags=inf["tags"]),
         specs=[dict(key=k, id=raw or None, value=v, percent=pct) for k, raw, v, pct in spec_rows(d, inf)],
@@ -2541,14 +2740,16 @@ def cli_main(argv):
     if args.demo:
         d = demo_data()
     else:
-        exe = find_fastfetch(args.fastfetch)
+        engine, custom = chosen_tool(args)
+        exe = find_tool(engine, custom)
         if not exe:
-            print(tr("ff_missing_title") + "\n" + tr("ff_missing_msg"), file=sys.stderr)
+            k = "nf" if engine == "neofetch" else "ff"
+            print(tr(f"{k}_missing_title") + "\n" + tr(f"{k}_missing_msg"), file=sys.stderr)
             return 1
         try:
-            d = load_fastfetch(exe)
+            d = load_tool(engine, exe)
         except Exception as e:
-            print(tr("ff_failed_title") + "\n" + str(e), file=sys.stderr)
+            print(tr("tool_failed_title", tool=tool_name(engine, exe)) + "\n" + str(e), file=sys.stderr)
             return 1
     if args.json:
         cli_json(d, args)
@@ -2588,6 +2789,8 @@ def parse_args(argv=None):
     p.add_argument("--mica", dest="backdrop", action="store_const", const="acrylic", help=argparse.SUPPRESS)
     p.add_argument("--wallpaper", metavar="IMAGE", help=tr("cli_wallpaper"))
     p.add_argument("--fastfetch", metavar="PATH", help=tr("cli_fastfetch"))
+    p.add_argument("--engine", choices=ENGINES, default=None, help=tr("cli_engine"))
+    p.add_argument("--neofetch", metavar="PATH", help=tr("cli_neofetch"))
     p.add_argument("--lang", choices=("auto", "fr", "en"), default=None, help=tr("cli_lang"))
     p.add_argument("--cli", action="store_true", help=tr("cli_cli"))   # traité avant Qt / handled before Qt
     p.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)  # contrôle automatique (CI)
@@ -2609,8 +2812,9 @@ def early_start(argv=None):
     if args.lang:
         set_language(args.lang)  # pour cette session seulement (non enregistré)
                                  # for this session only (not saved)
-    exe = None if args.demo else find_fastfetch(args.fastfetch)
-    return args, ((exe, Job(load_fastfetch, exe)) if exe else None)
+    engine, custom = chosen_tool(args)
+    exe = None if args.demo else find_tool(engine, custom)
+    return args, ((exe, Job(load_tool, engine, exe)) if exe else None)
 
 
 EARLY = early_start() if __name__ == "__main__" else None
@@ -3342,7 +3546,9 @@ class FastVerWindow(FramelessWindow):
     backdrop, material = "solid", None
     card = content = footer = None
     page = "main"
+    engine = "fastfetch"
     _fit_pending = False
+    _engine_changed = False
 
     def __init__(self, args, prefetch=None):
         super().__init__()
@@ -3485,16 +3691,18 @@ class FastVerWindow(FramelessWindow):
             return
         self.page = "main"
         self.show_loading()
-        self.ff_exe = exe = find_fastfetch(self.args.fastfetch)
+        self.ff_exe = find_fastfetch(self.args.fastfetch)   # pour les mises à jour / for updates
+        self.engine, custom = chosen_tool(self.args)
+        exe = self.ff_exe if self.engine == "fastfetch" and not custom else find_tool(self.engine, custom)
         early, self._prefetch = self._prefetch, None
         if self.args.demo:
             job = Job(demo_data)
         elif not exe:
-            self.data, self.error = None, ("ff_missing", "")
+            self.data, self.error = None, ("nf_missing" if self.engine == "neofetch" else "ff_missing", "")
             QTimer.singleShot(350, self._loaded)
             return
         else:
-            job = early[1] if early and early[0] == exe else Job(load_fastfetch, exe)
+            job = early[1] if early and early[0] == exe else Job(load_tool, self.engine, exe)
         self._future = job
         job.add_done_callback(lambda j: self._relay.post(lambda: self._on_data(j)))
 
@@ -3504,7 +3712,7 @@ class FastVerWindow(FramelessWindow):
         try:
             self.data, self.error = job.result(), None
         except Exception as e:
-            self.data, self.error = None, ("ff_failed", str(e).strip() or e.__class__.__name__)
+            self.data, self.error = None, ("tool_failed", str(e).strip() or e.__class__.__name__)
         self._loaded()
 
     def _loaded(self):
@@ -3634,7 +3842,7 @@ class FastVerWindow(FramelessWindow):
         ring.setFixedSize(48, 48)
         ring.setStrokeWidth(4)
         lay.addWidget(ring, 0, Qt.AlignmentFlag.AlignHCenter)
-        t = SubtitleLabel("Fastfetch", page)
+        t = SubtitleLabel(tool_name(getattr(self, "engine", "fastfetch")), page)
         lay.addWidget(t, 0, Qt.AlignmentFlag.AlignHCenter)
         lay.addWidget(self.body(tr("loading"), page, True), 0, Qt.AlignmentFlag.AlignHCenter)
         self.vbox.addWidget(page)
@@ -3642,8 +3850,11 @@ class FastVerWindow(FramelessWindow):
         QTimer.singleShot(0, self.fit_height)
 
     def show_error(self, kind, detail):
-        title, message = (tr("ff_missing_title"), tr("ff_missing_msg")) if kind == "ff_missing" else \
-            (tr("ff_failed_title"), detail)
+        neo = getattr(self, "engine", "fastfetch") == "neofetch"
+        if kind in ("ff_missing", "nf_missing"):
+            title, message = tr(f"{kind[:2]}_missing_title"), tr(f"{kind[:2]}_missing_msg")
+        else:
+            title, message = tr("tool_failed_title", tool=tool_name(self.engine)), detail
         self.setWindowTitle(APP_NAME)
         lay = self._scroll_page()
         lay.setContentsMargins(32, 16, 32, 32)
@@ -3656,9 +3867,17 @@ class FastVerWindow(FramelessWindow):
         col.addWidget(self.body(message, self.content, True))
         row.addLayout(col, 1)
         lay.addLayout(row)
-        self._footer("", [(tr("get_fastfetch"), FIF.LINK, lambda: QDesktopServices.openUrl(QUrl(FASTFETCH_URL)), False),
-                          (tr("demo_mode"), FIF.PLAY, self._go_demo, False),
-                          (tr("close"), None, self.close, True)], tools=True)
+        buttons = [(tr("get_neowofetch"), FIF.LINK, lambda: QDesktopServices.openUrl(QUrl(HYFETCH_URL)), False)
+                   if neo else
+                   (tr("get_fastfetch"), FIF.LINK, lambda: QDesktopServices.openUrl(QUrl(FASTFETCH_URL)), False)]
+        # Retour à Fastfetch en un clic s'il est installé (à la place du mode démo : trois boutons au plus).
+        # Back to Fastfetch in one click if it's installed (instead of demo mode: three buttons at most).
+        if neo and find_fastfetch(self.args.fastfetch):
+            buttons.append((tr("use_fastfetch"), FIF.SYNC, lambda: self.set_engine("fastfetch", reload=True), False))
+        else:
+            buttons.append((tr("demo_mode"), FIF.PLAY, self._go_demo, False))
+        buttons.append((tr("close"), None, self.close, True))
+        self._footer("", buttons, tools=True)
 
     def _go_demo(self):
         self.args.demo, self.error = True, None
@@ -3722,7 +3941,7 @@ class FastVerWindow(FramelessWindow):
         for t in inf["tags"]:
             tags.addWidget(Tag(t, c))
         if d.version:
-            tags.addWidget(Tag(f"Fastfetch {d.version}", c, accent=True))
+            tags.addWidget(Tag(f"{d.engine} {d.version}", c, accent=True))
         if d.demo:
             tags.addWidget(Tag(tr("demo_tag"), c, accent=True))
         tags.addStretch(1)
@@ -3767,8 +3986,8 @@ class FastVerWindow(FramelessWindow):
         lt = self.body("", card)
         lt.setTextFormat(Qt.TextFormat.RichText)
         lt.setOpenExternalLinks(True)
-        anchor = (f"<a href=\"{LICENSE_URL}\" style=\"color:{link.name()}; text-decoration:none\">"
-                  f"{html_escape(tr('license_link'))}</a>")
+        anchor = (f"<a href=\"{license_url(d)}\" style=\"color:{link.name()}; text-decoration:none\">"
+                  f"{html_escape(tr('license_link', tool=d.engine))}</a>")
         lt.setText(html_escape(tr("license", link="\x00")).replace("\x00", anchor))
         lcol.addWidget(lt)
         who = QHBoxLayout()
@@ -3803,7 +4022,7 @@ class FastVerWindow(FramelessWindow):
             self.card.setExpand(True)
 
         status = tr("status_demo") if d.demo else \
-            (f"Fastfetch {d.version} · " if d.version else "") + tr("status_refreshed", time=f"{d.when:%H:%M}")
+            (f"{d.engine} {d.version} · " if d.version else "") + tr("status_refreshed", time=f"{d.when:%H:%M}")
         self._footer(status, [(tr("refresh"), FIF.SYNC, self.refresh, False), (tr("ok"), None, self.close, True)],
                      tools=True)
 
@@ -3820,7 +4039,21 @@ class FastVerWindow(FramelessWindow):
 
     def close_settings(self):
         self.page = "main"
+        if self._engine_changed:   # nouvel outil choisi : nouvelle lecture / new tool chosen: new read
+            self._engine_changed = False
+            self.refresh()
+            return
         self.render()
+
+    def set_engine(self, engine, reload=False):
+        SETTINGS["engine"] = engine
+        SETTINGS.save()
+        self.args.engine = None   # le réglage remplace l'option --engine / the setting replaces --engine
+        if reload:
+            self.error = None
+            self.refresh()
+        else:
+            self._engine_changed = True
 
     def _switch(self, parent, checked, on_change):
         sw = SwitchButton(parent, IndicatorPosition.RIGHT)
@@ -3898,6 +4131,23 @@ class FastVerWindow(FramelessWindow):
         combo.currentIndexChanged.connect(lambda i: self.set_lang(codes[i]))
         self._card_controls(lang, combo)
         lay.addWidget(lang)
+        lay.addSpacing(3)
+
+        # Outil d'infos système : Fastfetch ou Neofetch (neowofetch) ; la description dit ce qui est installé.
+        # System info tool: Fastfetch or Neofetch (neowofetch); the description says what is installed.
+        found = {e: find_tool(e, self.args.neofetch if e == "neofetch" else self.args.fastfetch) for e in ENGINES}
+        state = [tr("engine_found", tool=tool_name(e, x)) if x else tr("engine_missing", tool=tool_name(e))
+                 for e, x in found.items()]
+        eng = self._fluid_card(FIF.COMMAND_PROMPT, tr("engine"), tr("engine_desc") + "\n" + " · ".join(state), c)
+        ecombo = ComboBox(eng)
+        for e in ENGINES:
+            ecombo.addItem(tool_name(e, found[e]) if e == "neofetch" and found[e] else tool_name(e), userData=e)
+        ecombo.setCurrentIndex(ENGINES.index(self.engine))   # outil réellement utilisé (--engine compris)
+                                                              # tool actually in use (--engine included)
+        ecombo.setMinimumWidth(180)
+        ecombo.currentIndexChanged.connect(lambda i: self.set_engine(ENGINES[i]))
+        self._card_controls(eng, ecombo)
+        lay.addWidget(eng)
         lay.addSpacing(24)
 
         for kind in ("fastfetch", "app"):

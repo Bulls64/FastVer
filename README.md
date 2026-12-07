@@ -28,6 +28,10 @@ Une fenêtre « À propos » pour [Fastfetch](https://github.com/fastfetch-cli/f
 
 L'exe n'est pas signé : au premier lancement, SmartScreen demande une confirmation (« Informations complémentaires » → « Exécuter quand même »).
 
+### Fastfetch ou Neofetch
+
+Dans les réglages, « Outil d'infos système » choisit le programme qui fournit les informations : **Fastfetch** (par défaut, recommandé) ou **Neofetch**. Pour Neofetch, FastVer utilise de préférence **neowofetch**, la version maintenue livrée avec [hyfetch](https://github.com/hykilpikonna/hyfetch) (`pipx install hyfetch`, `brew install hyfetch` ; sous Windows `pip install hyfetch`, avec Git for Windows pour bash), sinon le Neofetch d'origine, archivé en 2024 et retiré de Debian 13. Neofetch donne moins d'informations que Fastfetch (pas de disques par défaut) ; les mises à jour automatiques ne concernent que Fastfetch.
+
 ## Version en ligne de commande
 
 <p align="center">
@@ -48,6 +52,7 @@ L'exe n'est pas signé : au premier lancement, SmartScreen demande une confirmat
 | `--backups`, `--delete-backups` | liste ou supprime les anciennes versions gardées (avec confirmation, ou `-y`) |
 | `--no-color`, `--no-logo` | sans couleurs ni liens, sans logo (couleurs coupées aussi par `NO_COLOR` ou une sortie redirigée) |
 | `--demo`, `--fastfetch CHEMIN`, `--lang fr\|en` | comme pour la fenêtre |
+| `--engine fastfetch\|neofetch`, `--neofetch CHEMIN` | outil d'infos système pour cette commande (défaut : le réglage) |
 
 ## Mises à jour
 
@@ -105,6 +110,10 @@ The screenshots above show, in order: the light theme, the dark theme with the d
 
 The exe is not signed: on first launch, SmartScreen asks for confirmation (“More info” → “Run anyway”).
 
+### Fastfetch or Neofetch
+
+In Settings, “System info tool” picks the program that provides the information: **Fastfetch** (default, recommended) or **Neofetch**. For Neofetch, FastVer prefers **neowofetch**, the maintained version shipped with [hyfetch](https://github.com/hykilpikonna/hyfetch) (`pipx install hyfetch`, `brew install hyfetch`; on Windows `pip install hyfetch`, with Git for Windows for bash), otherwise the original Neofetch, archived in 2024 and removed from Debian 13. Neofetch gives less information than Fastfetch (no disks by default); automatic updates only apply to Fastfetch.
+
 ## Command-line version
 
 `fastver --cli` shows the same card in the terminal, without a window (screenshot above, in the French section): colored logo, system, version, license. It needs neither Qt nor QFluentWidgets: `python fastver.py --cli` works with plain Python.
@@ -121,6 +130,7 @@ The exe is not signed: on first launch, SmartScreen asks for confirmation (“Mo
 | `--backups`, `--delete-backups` | lists or deletes the old versions kept (with confirmation, or `-y`) |
 | `--no-color`, `--no-logo` | no colors or links, no logo (colors are also turned off by `NO_COLOR` or redirected output) |
 | `--demo`, `--fastfetch PATH`, `--lang fr\|en` | as for the window |
+| `--engine fastfetch\|neofetch`, `--neofetch PATH` | system info tool for this command (default: the setting) |
 
 ## Updates
 

@@ -115,6 +115,20 @@ jobs:
           $j = (& $cli --demo --json | Out-String) | ConvertFrom-Json
           if ($j.os.host -ne "PC-DEMO" -or $j.specs.Count -lt 10) { throw "Sortie JSON inattendue" }
 
+      # Outil Neofetch : neowofetch (hyfetch, pip) s'exécute avec le bash de Git for Windows, présent sur le runner.
+      # Neofetch tool: neowofetch (hyfetch, pip) runs with Git for Windows' bash, present on the runner.
+      - name: Neofetch (neowofetch)
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          python -m pip install --disable-pip-version-check hyfetch
+          $cli = "dist\FastVer-cli${{ matrix.suffix }}.exe"
+          & $cli --engine neofetch --specs --no-color
+          if ($LASTEXITCODE -ne 0) { throw "neowofetch en échec (code $LASTEXITCODE)" }
+          $j = (& $cli --engine neofetch --json | Out-String) | ConvertFrom-Json
+          "$($j.engine) $($j.engine_version) - $($j.specs.Count) lignes"
+          if ($j.engine -ne "neowofetch" -or $j.specs.Count -lt 5) { throw "Sortie JSON inattendue" }
+
       # La mise à jour automatique choisit l'exe ARM64 sur un PC ARM64, y compris depuis l'exe x64 émulé :
       # windows_arm64() (fastver.py) est vérifiée avec le Python natif et avec un Python x64 émulé.
       # The automatic update picks the ARM64 exe on an ARM64 PC, including from the emulated x64 exe:
@@ -230,6 +244,20 @@ jobs:
         run: |
           release/FastVer-${{ matrix.arch }}.AppImage --cli --demo --specs --no-color
           release/FastVer-${{ matrix.arch }}.AppImage --cli --demo --json | python -c "import json, sys; assert json.load(sys.stdin)['os']['host'] == 'PC-DEMO'"
+
+      # Outil Neofetch : le Neofetch d'origine (paquet Ubuntu) et neowofetch (hyfetch), sa version maintenue.
+      # Neofetch tool: the original Neofetch (Ubuntu package) and neowofetch (hyfetch), its maintained version.
+      - name: Neofetch et neowofetch / Neofetch and neowofetch
+        timeout-minutes: 5
+        run: |
+          sudo apt-get install -y --no-install-recommends neofetch
+          pipx install hyfetch
+          A=release/FastVer-${{ matrix.arch }}.AppImage
+          check='import json, sys; d = json.load(sys.stdin); print(d["engine"], d["engine_version"], len(d["specs"]), "lignes"); assert d["engine"] == sys.argv[1] and len(d["specs"]) >= 5 and d["os"]["family"]'
+          "$A" --cli --engine neofetch --neofetch /usr/bin/neofetch --specs --no-color
+          "$A" --cli --engine neofetch --neofetch /usr/bin/neofetch --json | python -c "$check" Neofetch
+          "$A" --cli --engine neofetch --specs --no-color
+          "$A" --cli --engine neofetch --json | python -c "$check" neowofetch
 
       # Paquet .deb fait du même dossier PyInstaller que l'AppImage, puis installé et testé sur le runner.
       # .deb package made from the same PyInstaller folder as the AppImage, then installed and tested on the runner.
@@ -410,6 +438,17 @@ jobs:
           # Any answer from GitHub proves the TLS connection succeeded, including “request limit reached”
           # (60 requests per hour without an account, IP addresses shared between runners).
           [ "$new" -eq 0 ] || grep -q "request limit" "$RUNNER_TEMP/new.txt"
+
+      # Outil Neofetch : neowofetch (formule Homebrew hyfetch). / Neofetch tool: neowofetch (Homebrew hyfetch formula).
+      - name: Neofetch (neowofetch)
+        timeout-minutes: 10
+        run: |
+          brew install hyfetch
+          APP=dist/FastVer.app/Contents/MacOS/FastVer
+          "$APP" --cli --engine neofetch --specs --no-color
+          "$APP" --cli --engine neofetch --json | python -c 'import json, sys; d = json.load(sys.stdin); print(d["engine"], d["engine_version"], len(d["specs"]), "lignes", d["os"]["family"]); assert d["engine"] == "neowofetch" and len(d["specs"]) >= 5'
+          # PATH minimal du Finder : neowofetch trouvé quand même / Finder's minimal PATH: neowofetch still found
+          env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$APP" --cli --engine neofetch --no-color | head -3
 
       - name: Image disque / disk image
         run: |
