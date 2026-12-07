@@ -127,7 +127,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "neowofetch en échec (code $LASTEXITCODE)" }
           $j = (& $cli --engine neofetch --json | Out-String) | ConvertFrom-Json
           "$($j.engine) $($j.engine_version) - $($j.specs.Count) lignes"
+          "$($j.os.family) - $($j.os.version)"
           if ($j.engine -ne "neowofetch" -or $j.specs.Count -lt 5) { throw "Sortie JSON inattendue" }
+          # Numéro de build lu dans le registre (neowofetch n'en donne pas) / build read from the registry
+          if ($j.os.version -notmatch '\d{5}') { throw "Build Windows absent : $($j.os.version)" }
+          if ($j.specs | Where-Object { $_.id -eq "Shell" }) { throw "Ligne Shell du bash de Git non retirée" }
 
       # La mise à jour automatique choisit l'exe ARM64 sur un PC ARM64, y compris depuis l'exe x64 émulé :
       # windows_arm64() (fastver.py) est vérifiée avec le Python natif et avec un Python x64 émulé.

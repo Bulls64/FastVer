@@ -1329,6 +1329,25 @@ def to_bytes(num, unit):
         return None
 
 
+def windows_build():
+    """(« 10.0.26100.2033 », « 24H2 ») lus dans le registre, ou (version de platform, "").
+    (“10.0.26100.2033”, “24H2”) read from the registry, or (platform's version, "")."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion") as k:
+            def get(name):
+                try:
+                    return str(winreg.QueryValueEx(k, name)[0])
+                except OSError:
+                    return ""
+            build, ubr, disp = get("CurrentBuild"), get("UBR"), get("DisplayVersion")
+            ver = platform.version().split(".")
+            if build:
+                return ".".join(ver[:2] + [build] + ([ubr] if ubr else [])), disp
+    except OSError:
+        pass
+    return platform.version(), ""
+
+
 def neofetch_modules(d):
     """Données structurées reconstituées à partir des lignes de Neofetch (qui n'a pas de sortie JSON), pour la
     fiche « À propos » : utilisateur, système, noyau, mémoire.
@@ -1354,9 +1373,14 @@ def neofetch_modules(d):
         o.update(name="Windows", id="windows")
     if o:
         m["os"] = o
-    kname = "WIN32_NT" if os.name == "nt" else platform.system()
-    m["kernel"] = {"name": kname, "release": row_value(d, "Kernel").split(" ")[-1] if row_value(d, "Kernel") else "",
-                   "architecture": platform.machine()}
+    if os.name == "nt":   # neowofetch n'a pas de ligne Kernel sous Windows / no Kernel row on Windows
+        release, disp = windows_build()
+        m["kernel"] = {"name": "WIN32_NT", "release": release, "displayVersion": disp,
+                       "architecture": platform.machine()}
+    else:
+        kern = row_value(d, "Kernel")
+        m["kernel"] = {"name": platform.system(), "release": kern.split(" ")[-1] if kern else "",
+                       "architecture": platform.machine()}
     mem = SIZE_PAIR_RE.search(row_value(d, "Memory"))
     if mem:
         used, total = to_bytes(*mem.group(1, 2)), to_bytes(*mem.group(3, 4))
@@ -1399,8 +1423,12 @@ def load_neofetch(exe):
         low = v.lower()
         if k == "Terminal" and (low in mine or low.startswith(("python", "fastver"))):
             continue
-        if k in ("Network", "Disk") and low == "unknown":
+        if low.strip("()[] ") in ("", "unknown"):   # valeur vide (« () » pour un GPU non lu) / empty value
             continue
+        if os.name == "nt" and k == "Shell":   # le bash de Git qui exécute Neofetch, pas celui de l'utilisateur
+            continue                           # Git's bash running Neofetch, not the user's shell
+        if os.name == "nt" and k == "OS":      # architecture vue par ce bash (i686, x86_64) → la vraie
+            v = ARCH_RE.sub("", v).strip() + f" {platform.machine()}"   # architecture seen by that bash → real one
         if k == "Memory" and "%" not in v:   # Neofetch 7.1 : pas de pourcentage, ajouté pour la jauge
             mm = SIZE_PAIR_RE.search(v)      # Neofetch 7.1: no percentage, added for the gauge
             used, total = (to_bytes(*mm.group(1, 2)), to_bytes(*mm.group(3, 4))) if mm else (None, None)
