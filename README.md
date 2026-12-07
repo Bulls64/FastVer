@@ -30,7 +30,7 @@ L'exe n'est pas signé : au premier lancement, SmartScreen demande une confirmat
 
 ### Fastfetch ou Neofetch
 
-Dans les réglages, « Outil d'infos système » choisit le programme qui fournit les informations : **Fastfetch** (par défaut, recommandé) ou **Neofetch**. Pour Neofetch, FastVer utilise de préférence **neowofetch**, la version maintenue livrée avec [hyfetch](https://github.com/hykilpikonna/hyfetch) (`pipx install hyfetch`, `brew install hyfetch` ; sous Windows `pip install hyfetch`, avec Git for Windows pour bash), sinon le Neofetch d'origine, archivé en 2024 et retiré de Debian 13. Neofetch donne moins d'informations que Fastfetch (pas de disques par défaut) ; les mises à jour automatiques ne concernent que Fastfetch.
+Dans les réglages, « Outil d'infos système » choisit le programme qui fournit les informations : **Fastfetch** (par défaut, recommandé) ou **Neofetch**. Pour Neofetch, le programme doit être installé (par exemple `apt install neofetch` sous Linux ; sous Windows, avec Git for Windows pour bash). Neofetch donne moins d'informations que Fastfetch (pas de disques par défaut) ; les mises à jour automatiques ne concernent que Fastfetch.
 
 ## Version en ligne de commande
 
@@ -112,7 +112,7 @@ The exe is not signed: on first launch, SmartScreen asks for confirmation (“Mo
 
 ### Fastfetch or Neofetch
 
-In Settings, “System info tool” picks the program that provides the information: **Fastfetch** (default, recommended) or **Neofetch**. For Neofetch, FastVer prefers **neowofetch**, the maintained version shipped with [hyfetch](https://github.com/hykilpikonna/hyfetch) (`pipx install hyfetch`, `brew install hyfetch`; on Windows `pip install hyfetch`, with Git for Windows for bash), otherwise the original Neofetch, archived in 2024 and removed from Debian 13. Neofetch gives less information than Fastfetch (no disks by default); automatic updates only apply to Fastfetch.
+In Settings, “System info tool” picks the program that provides the information: **Fastfetch** (default, recommended) or **Neofetch**. For Neofetch, the program must be installed (for example `apt install neofetch` on Linux; on Windows, with Git for Windows for bash). Neofetch gives less information than Fastfetch (no disks by default); automatic updates only apply to Fastfetch.
 
 ## Command-line version
 

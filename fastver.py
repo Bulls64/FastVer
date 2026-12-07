@@ -129,7 +129,7 @@ def load_network():
 APP_NAME = "FastVer"
 APP_VERSION = "1.5.0"   # version publiée (comparée aux releases GitHub pour la mise à jour)
                         # published version (compared with GitHub releases for updates)
-BUILD = "2026-12-07-a"  # change à chaque correctif : permet de vérifier quelle version tourne
+BUILD = "2026-12-07-b"  # change à chaque correctif : permet de vérifier quelle version tourne
                         # changes with every fix: lets you check which version is running
 # Nouveautés affichées dans la fenêtre « Nouveautés de la v… » (la plus récente en premier).
 # Ajouter une entrée à chaque nouvelle version ; seule celle d'APP_VERSION est montrée.
@@ -138,14 +138,13 @@ BUILD = "2026-12-07-a"  # change à chaque correctif : permet de vérifier quell
 CHANGELOG = {
     "1.5.0": {
         "fr": ["Neofetch : nouveau réglage « Outil d'infos système » pour choisir entre Fastfetch et Neofetch. "
-               "FastVer utilise de préférence neowofetch, la version maintenue de Neofetch livrée avec hyfetch, "
-               "sinon Neofetch lui-même.",
+               "Neofetch doit être installé sur l'ordinateur.",
                "Les réglages indiquent quels outils sont installés ; si l'outil choisi manque, FastVer explique "
                "comment l'installer et propose de revenir à Fastfetch en un clic.",
                "Mode console : options --engine fastfetch|neofetch et --neofetch CHEMIN ; la sortie JSON indique "
                "l'outil utilisé (engine, engine_version)."],
-        "en": ["Neofetch: new “System info tool” setting to choose between Fastfetch and Neofetch. FastVer prefers "
-               "neowofetch, the maintained version of Neofetch shipped with hyfetch, otherwise Neofetch itself.",
+        "en": ["Neofetch: new “System info tool” setting to choose between Fastfetch and Neofetch. Neofetch "
+               "must be installed on the computer.",
                "Settings show which tools are installed; if the chosen tool is missing, FastVer explains how to "
                "install it and offers to switch back to Fastfetch in one click.",
                "Console mode: --engine fastfetch|neofetch and --neofetch PATH options; the JSON output names the "
@@ -258,11 +257,9 @@ if not GITHUB_API.startswith("http://127.0.0.1"):
     GITHUB_API = "https://api.github.com"
 FASTFETCH_URL = "https://github.com/fastfetch-cli/fastfetch"
 LICENSE_URL = FASTFETCH_URL + "/blob/dev/LICENSE"
-# Neofetch (archivé en 2024) et neowofetch, sa copie maintenue livrée avec hyfetch : même sortie, même licence MIT.
-# Neofetch (archived in 2024) and neowofetch, its maintained copy shipped with hyfetch: same output, same MIT license.
-HYFETCH_URL = "https://github.com/hykilpikonna/hyfetch"
-NEOFETCH_LICENSE_URL = "https://github.com/dylanaraps/neofetch/blob/master/LICENSE.md"
-HYFETCH_LICENSE_URL = HYFETCH_URL + "/blob/master/LICENSE.md"
+# Neofetch d'origine (licence MIT). / Original Neofetch (MIT license).
+NEOFETCH_URL = "https://github.com/dylanaraps/neofetch"
+NEOFETCH_LICENSE_URL = NEOFETCH_URL + "/blob/master/LICENSE.md"
 ENGINES = ("fastfetch", "neofetch")   # outil d'infos système (réglage « engine ») / system info tool (“engine” setting)
 JSON_STRUCTURE = "Title:OS:Host:Kernel:Uptime:Packages:Shell:DE:WM:Terminal:CPU:GPU:Memory:Swap:Disk:Locale"
 FROZEN = bool(getattr(sys, "frozen", False))  # vrai dans FastVer.exe et l'AppImage (PyInstaller)
@@ -426,12 +423,11 @@ STRINGS = {
         "tool_failed_title": "{tool} n'a pas pu répondre",
         "tool_no_data": "{tool} n'a renvoyé aucune donnée.",
         "nf_missing_title": "Neofetch est introuvable",
-        "nf_missing_msg": "Installez neowofetch, la version maintenue de Neofetch livrée avec hyfetch "
-                          "(pipx install hyfetch, brew install hyfetch, ou le paquet hyfetch de votre distribution ; "
-                          "sous Windows, pip install hyfetch avec Git for Windows), ou Neofetch lui-même, puis "
-                          "actualisez. Vous pouvez aussi indiquer son chemin avec --neofetch, ou revenir à Fastfetch "
-                          "dans les réglages.",
-        "get_neowofetch": "Obtenir neowofetch",
+        "nf_missing_msg": "Installez Neofetch avec le gestionnaire de paquets de votre système (par exemple "
+                          "apt install neofetch) ou depuis la page du projet ; sous Windows, Git for Windows est "
+                          "aussi nécessaire. Puis actualisez. Vous pouvez aussi indiquer son chemin avec --neofetch, "
+                          "ou revenir à Fastfetch dans les réglages.",
+        "get_neofetch": "Obtenir Neofetch",
         "use_fastfetch": "Utiliser Fastfetch",
         "exit_code": "code de sortie {code}",
         "get_fastfetch": "Obtenir Fastfetch",
@@ -569,7 +565,7 @@ STRINGS = {
         "cli_wallpaper": "image à flouter pour l'acrylique (défaut : fond d'écran)",
         "cli_fastfetch": "chemin vers l'exécutable fastfetch",
         "cli_engine": "outil d'infos système pour cette session : fastfetch ou neofetch (défaut : le réglage)",
-        "cli_neofetch": "chemin vers l'exécutable neofetch ou neowofetch",
+        "cli_neofetch": "chemin vers l'exécutable neofetch",
         "cli_lang": "langue de l'interface pour cette session : auto, fr ou en",
         "cli_cli": "version en ligne de commande : affiche FastVer dans le terminal, sans fenêtre "
                    "(voir fastver --cli --help)",
@@ -611,11 +607,11 @@ STRINGS = {
         "tool_failed_title": "{tool} didn't respond",
         "tool_no_data": "{tool} returned no data.",
         "nf_missing_title": "Neofetch not found",
-        "nf_missing_msg": "Install neowofetch, the maintained version of Neofetch shipped with hyfetch "
-                          "(pipx install hyfetch, brew install hyfetch, or your distribution's hyfetch package; "
-                          "on Windows, pip install hyfetch with Git for Windows), or Neofetch itself, then refresh. "
-                          "You can also give its path with --neofetch, or switch back to Fastfetch in Settings.",
-        "get_neowofetch": "Get neowofetch",
+        "nf_missing_msg": "Install Neofetch with your system's package manager (for example "
+                          "apt install neofetch) or from the project page; on Windows, Git for Windows is also "
+                          "required. Then refresh. You can also give its path with --neofetch, or switch back to "
+                          "Fastfetch in Settings.",
+        "get_neofetch": "Get Neofetch",
         "use_fastfetch": "Use Fastfetch",
         "exit_code": "exit code {code}",
         "get_fastfetch": "Get Fastfetch",
@@ -744,7 +740,7 @@ STRINGS = {
         "cli_wallpaper": "image to blur for the acrylic (default: desktop wallpaper)",
         "cli_fastfetch": "path to the fastfetch executable",
         "cli_engine": "system info tool for this session: fastfetch or neofetch (default: the setting)",
-        "cli_neofetch": "path to the neofetch or neowofetch executable",
+        "cli_neofetch": "path to the neofetch executable",
         "cli_lang": "interface language for this session: auto, fr or en",
         "cli_cli": "command-line version: shows FastVer in the terminal, without a window "
                    "(see fastver --cli --help)",
@@ -1137,17 +1133,15 @@ def find_fastfetch(custom=None):
 
 
 def find_neofetch(custom=None):
-    """neowofetch (maintenu, livré avec hyfetch) en priorité, sinon neofetch.
-    neowofetch (maintained, shipped with hyfetch) first, otherwise neofetch."""
+    """Chemin de Neofetch, ou None. / Path of Neofetch, or None."""
     if custom:
         return custom if (os.path.isfile(custom) or find_program(custom)) else None
-    for name in ("neowofetch", "neofetch"):
-        exe = find_program(name)
-        if exe:
-            return exe
+    exe = find_program("neofetch")
+    if exe:
+        return exe
     if os.name == "nt":
         return None
-    cands = [f"{d}/{n}" for n in ("neowofetch", "neofetch")
+    cands = [f"{d}/neofetch"
              for d in ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", os.path.expanduser("~/.local/bin"))]
     return next((c for c in cands if os.path.isfile(c)), None)
 
@@ -1163,10 +1157,8 @@ def load_tool(engine, exe):
 
 
 def tool_name(engine, exe=None):
-    """Nom affiché : « Fastfetch », « Neofetch » ou « neowofetch ». / Displayed name."""
-    if engine != "neofetch":
-        return "Fastfetch"
-    return "neowofetch" if exe and os.path.basename(exe).lower().startswith("neowofetch") else "Neofetch"
+    """Nom affiché : « Fastfetch » ou « Neofetch ». / Displayed name."""
+    return "Neofetch" if engine == "neofetch" else "Fastfetch"
 
 
 def run_ff(exe, args, timeout=25):
@@ -1373,7 +1365,7 @@ def neofetch_modules(d):
         o.update(name="Windows", id="windows")
     if o:
         m["os"] = o
-    if os.name == "nt":   # neowofetch n'a pas de ligne Kernel sous Windows / no Kernel row on Windows
+    if os.name == "nt":   # Neofetch n'a pas de ligne Kernel sous Windows / no Kernel row on Windows
         release, disp = windows_build()
         m["kernel"] = {"name": "WIN32_NT", "release": release, "displayVersion": disp,
                        "architecture": platform.machine()}
@@ -1390,10 +1382,9 @@ def neofetch_modules(d):
 
 
 def load_neofetch(exe):
-    """Données de Neofetch ou neowofetch : « --stdout » donne les lignes « Clé: valeur », « --stdout=off -L » le
-    logo seul en couleurs (neowofetch n'affiche le logo que s'il croit écrire dans un terminal).
-    Neofetch or neowofetch data: “--stdout” gives the “Key: value” rows, “--stdout=off -L” the colored logo
-    alone (neowofetch only prints the logo if it thinks it writes to a terminal)."""
+    """Données de Neofetch : « --stdout » donne les lignes « Clé: valeur », « --stdout=off -L » le logo seul
+    en couleurs.
+    Neofetch data: “--stdout” gives the “Key: value” rows, “--stdout=off -L” the colored logo alone."""
     d = FFData()
     d.engine = tool_name("neofetch", exe)
     f_txt = Job(run_ff, exe, ["--stdout"], 40)
@@ -2153,7 +2144,7 @@ def spec_rows(data, inf):
 def license_url(data):
     """Licence de l'outil qui a fourni les données (toutes MIT). / License of the tool that provided the data."""
     eng = getattr(data, "engine", "Fastfetch")
-    return HYFETCH_LICENSE_URL if eng == "neowofetch" else NEOFETCH_LICENSE_URL if eng == "Neofetch" else LICENSE_URL
+    return NEOFETCH_LICENSE_URL if eng == "Neofetch" else LICENSE_URL
 
 
 def logo_accent(data):
@@ -3895,7 +3886,7 @@ class FastVerWindow(FramelessWindow):
         col.addWidget(self.body(message, self.content, True))
         row.addLayout(col, 1)
         lay.addLayout(row)
-        buttons = [(tr("get_neowofetch"), FIF.LINK, lambda: QDesktopServices.openUrl(QUrl(HYFETCH_URL)), False)
+        buttons = [(tr("get_neofetch"), FIF.LINK, lambda: QDesktopServices.openUrl(QUrl(NEOFETCH_URL)), False)
                    if neo else
                    (tr("get_fastfetch"), FIF.LINK, lambda: QDesktopServices.openUrl(QUrl(FASTFETCH_URL)), False)]
         # Retour à Fastfetch en un clic s'il est installé (à la place du mode démo : trois boutons au plus).
@@ -4161,15 +4152,15 @@ class FastVerWindow(FramelessWindow):
         lay.addWidget(lang)
         lay.addSpacing(3)
 
-        # Outil d'infos système : Fastfetch ou Neofetch (neowofetch) ; la description dit ce qui est installé.
-        # System info tool: Fastfetch or Neofetch (neowofetch); the description says what is installed.
+        # Outil d'infos système : Fastfetch ou Neofetch ; la description dit ce qui est installé.
+        # System info tool: Fastfetch or Neofetch; the description says what is installed.
         found = {e: find_tool(e, self.args.neofetch if e == "neofetch" else self.args.fastfetch) for e in ENGINES}
         state = [tr("engine_found", tool=tool_name(e, x)) if x else tr("engine_missing", tool=tool_name(e))
                  for e, x in found.items()]
         eng = self._fluid_card(FIF.COMMAND_PROMPT, tr("engine"), tr("engine_desc") + "\n" + " · ".join(state), c)
         ecombo = ComboBox(eng)
         for e in ENGINES:
-            ecombo.addItem(tool_name(e, found[e]) if e == "neofetch" and found[e] else tool_name(e), userData=e)
+            ecombo.addItem(tool_name(e), userData=e)
         ecombo.setCurrentIndex(ENGINES.index(self.engine))   # outil réellement utilisé (--engine compris)
                                                               # tool actually in use (--engine included)
         ecombo.setMinimumWidth(180)
